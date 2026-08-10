@@ -4,8 +4,7 @@
 """
 from __future__ import annotations
 
-import json
-import tempfile
+import io
 from pathlib import Path
 
 import modal
@@ -23,6 +22,7 @@ image = (
 
 @app.function(image=image, volumes={"/assets": vol}, timeout=300)
 def mesh_to_glb(mesh_bytes: bytes, source_fmt: str = "obj") -> bytes:
+    import tempfile
     import trimesh
 
     with tempfile.TemporaryDirectory() as td:
@@ -40,9 +40,11 @@ def mesh_to_glb(mesh_bytes: bytes, source_fmt: str = "obj") -> bytes:
 def main():
     import trimesh
 
-    m = trimesh.creation.icosphere()
-    glb = mesh_to_glb.remote(m.export(file_type="obj").encode() if isinstance(m.export(file_type="obj"), str) else m.export(file_type="obj"), "obj")
-    # simpler:
+    m = trimesh.creation.icosphere(subdivisions=2)
     data = m.export(file_type="glb")
-    print("local glb bytes", len(data))
-    print("blender-run utility OK (use hub pipeline for full chain)")
+    if not isinstance(data, (bytes, bytearray)):
+        buf = io.BytesIO()
+        m.export(buf, file_type="glb")
+        data = buf.getvalue()
+    print(f"local glb bytes={len(data)} magic={bytes(data)[:4]!r}")
+    print("OK — prefer hub pipeline: modal run apps/01-api/app.py")

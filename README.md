@@ -66,4 +66,8 @@ out/<job_id>/
 
 - ❌ `modal deploy` 常驻服务  
 - ❌ `keep_warm` / `min_containers`  
-- ❌ 为了「有个 URL」挂着 GPU  
+- ❌ 为了「有个 URL」挂着 GPU
+
+## Docs site
+
+GitHub Pages（Actions 部署）: https://xiaoqianran.github.io/modal-gameforge-00-hub/
